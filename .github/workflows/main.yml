@@ -1,0 +1,20 @@
+name: Build KHIMAXX VST3
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -B build -G "Visual Studio 17 2022" -A x64
+      - name: Build
+        run: cmake --build build --config Release --target KHIMAXX_VST3 --parallel
+      - name: Zip
+        shell: pwsh
+        run: Compress-Archive -Path "build/KHIMAXX_artefacts/Release/VST3/KHIMAXX.vst3" -DestinationPath KHIMAXX_VST3.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KHIMAXX-VST3
+          path: KHIMAXX_VST3.zip
