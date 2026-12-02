@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KHIMAXX Synth</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Unbounded:wght@500;600&family=Archivo:wdth,wght@125,600;125,700&family=Sora:wght@500;600&family=Montserrat:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ac:#e3a3ab;--bg:#171516;--sec:#1e1b1c;--ink:#e8dfda;--mut:#9a8d89;--line:#302b2c;--knob:#2b2627;--knob2:#352f30;--knob3:#403839;--ring:#3d3637;--kind:#efe6e1;--off:#3a3334;--kw:#2a2526;--kbk:#0f0d0e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#100e0f;min-height:100%}
+body{overflow-x:hidden}
+button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
+button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+#fit{width:1240px;transform-origin:0 0}
+#ui{width:1240px;height:850px;padding:20px;background:radial-gradient(700px 360px at 50% -80px,#2a2223,transparent 70%),var(--bg);color:var(--ink);font:12px 'DM Mono',monospace;display:flex;flex-direction:column;gap:14px}
+.hd{display:flex;align-items:center;height:100px;flex:none;padding:0 6px}
+.lg{width:270px;display:flex;align-items:center;gap:14px;font:600 22px 'Unbounded',sans-serif;letter-spacing:.06em}
+.md{border:1px solid var(--line);border-radius:14px;background:linear-gradient(180deg,#221f20,var(--sec));box-shadow:inset 0 1px 0 #ffffff08;padding:12px 16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.md.hot{border-color:color-mix(in srgb,var(--ac) 50%,var(--line))}
+.st{font:500 10.5px 'DM Mono';letter-spacing:.14em;background:color-mix(in srgb,var(--ink) 9%,transparent);padding:4px 10px;border-radius:999px;white-space:nowrap}
+.hot .st{background:var(--ac);color:var(--bg)}
+.sl{font:500 10.5px 'DM Mono';letter-spacing:.14em;color:var(--mut)}
+.lcd{background:#110f10;border:1px solid var(--line);border-radius:10px;box-shadow:inset 0 0 24px #000}
+.dots{background-image:radial-gradient(#252122 1px,transparent 1.2px);background-size:8px 8px}
+.kb{display:flex;flex-direction:column;align-items:center;gap:3px;touch-action:none;user-select:none;border-radius:10px;padding:3px 0}
+.d-off{fill:none;stroke:var(--off);stroke-width:3.4;stroke-linecap:round}
+.d-on{fill:none;stroke:var(--ac);stroke-width:3.4;stroke-linecap:round;filter:drop-shadow(0 0 3px color-mix(in srgb,var(--ac) 70%,transparent))}
+.k-body{fill:var(--knob);stroke:var(--ring)}.k-top{fill:var(--knob2)}.k-ind{stroke:var(--kind);stroke-width:2.6;stroke-linecap:round}
+.kb:hover .k-top{fill:var(--knob3)}
+.kl{font:500 10.5px 'DM Mono';letter-spacing:.1em;color:var(--mut)}.kl.act{color:var(--ac)}
+.wv,.ty{height:26px;border-radius:8px;border:1px solid var(--line);color:var(--mut);display:flex;align-items:center;justify-content:center;font:500 10px 'DM Mono';letter-spacing:.06em}
+.wv{width:36px}.ty{padding:0 9px}
+.wv:hover,.ty:hover,.tg:hover,.rnd:hover,.nav:hover,.oct:hover{background:color-mix(in srgb,var(--ink) 9%,transparent);color:var(--ink)}
+.wv.on,.ty.on{background:color-mix(in srgb,var(--ac) 20%,transparent);border-color:color-mix(in srgb,var(--ac) 60%,transparent);color:var(--ac)}
+.wp{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tg{height:30px;border-radius:9px;border:1px solid var(--line);font:500 10px 'DM Mono';color:var(--mut)}
+.tg.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.lst{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;margin-right:-4px}
+.lst::-webkit-scrollbar{width:4px}.lst::-webkit-scrollbar-thumb{background:#3a3334;border-radius:4px}
+.pr{height:32px;flex:none;width:100%;display:flex;align-items:center;justify-content:space-between;padding:0 12px;border-radius:8px;font:500 12.5px 'DM Mono',monospace;letter-spacing:.02em;text-align:left}
+.pr:hover{background:#1f1b1c}.pr.on{background:var(--ac);color:var(--bg)}
+.pi{font:500 9.5px 'DM Mono';letter-spacing:.08em;color:var(--mut)}.pr.on .pi{color:var(--bg)}
+.nav{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;flex:none}
+.nav svg,.rnd svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.rnd{height:38px;flex:none;border-radius:10px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:10px;font:500 10.5px 'DM Mono';letter-spacing:.14em;color:var(--mut)}
+.oct{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);font:500 14px 'DM Mono';display:flex;align-items:center;justify-content:center}
+.gl{stroke:#2a2526}.line{fill:none;stroke:var(--ac);stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}.afill{fill:var(--ac);opacity:.13}
+.wk{position:absolute;top:0;background:linear-gradient(var(--kw),#231f20);border:0;border-right:1px solid var(--bg)}.wk:hover{filter:brightness(1.18)}.wk.on{background:var(--ac)}
+.bk{position:absolute;top:0;z-index:2;background:var(--kbk);border:0;border-radius:0 0 4px 4px}.bk.on{background:var(--ac)}
+.row{display:flex;gap:14px}.mods{display:flex;justify-content:space-around;align-items:flex-end;flex:1}
+.lcd svg{display:block;width:100%;height:100%}#nm{flex:1;min-width:0;text-overflow:ellipsis}.ty{padding:0 7px}.lst .pr span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.md .st,.md .kl,.md .ty,.tg,.pi,.sl,#mast .kl,#ol,.oct,.rnd{font-family:'Sora','Montserrat','DM Mono',sans-serif;font-weight:600}
+.md .st{font-size:10px;letter-spacing:.08em}.md .kl,.md .ty,#mast .kl{font-size:9px;letter-spacing:.04em;white-space:nowrap}
+.tg{font-size:9px;letter-spacing:.04em}.pi{font-size:8px;letter-spacing:.05em}.sl{font-size:9.5px;letter-spacing:.1em}.rnd{font-size:10px;letter-spacing:.1em}#ol{font-size:11px}
+.pr{font-family:'Archivo','Montserrat','DM Mono',sans-serif;font-stretch:125%;font-weight:600;font-size:12px;letter-spacing:.05em;text-transform:uppercase}
+#nm{font-family:'Archivo','Montserrat','DM Mono',sans-serif!important;font-stretch:125%;font-weight:700!important;font-style:normal!important;text-transform:uppercase;letter-spacing:.03em!important}
+.md{position:relative}.cp{font:500 8px 'Sora','Montserrat','DM Mono',sans-serif;letter-spacing:.12em;color:var(--mut);opacity:.6;white-space:nowrap;pointer-events:none;user-select:none}.cp.v{position:absolute;right:4px;top:50%;writing-mode:vertical-rl;transform:translateY(-50%) rotate(180deg)}
+html,body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+:root{--mut:#a4968f;--line:#342e2f}
+button,.kb .k-top,.kb .k-body{transition:background .16s ease,color .16s ease,border-color .16s ease,filter .16s ease,box-shadow .16s ease}
+.md{border-radius:16px;box-shadow:inset 0 1px 0 #ffffff0d,0 8px 20px #00000030}
+.lcd{border-radius:12px;box-shadow:inset 0 2px 14px #000000b0,inset 0 0 0 1px #ffffff05}
+.k-body{fill:url(#kbg);filter:drop-shadow(0 2px 3px #0009)}.k-top{fill:url(#ktg)}.kb:hover .k-top{fill:url(#ktg);filter:brightness(1.18)}
+.k-ind{stroke-width:2.8}
+.line{filter:drop-shadow(0 0 4px color-mix(in srgb,var(--ac) 45%,transparent))}
+.wv,.ty,.tg,.rnd,.nav,.oct{border-radius:10px}.nav,.oct{border-radius:50%}
+.wv:active,.ty:active,.tg:active,.rnd:active,.nav:active,.oct:active{transform:translateY(1px)}
+.pr{border-radius:10px;transition:background .14s ease,color .14s ease}.pr.on{box-shadow:0 2px 10px color-mix(in srgb,var(--ac) 28%,transparent)}
+.lst::-webkit-scrollbar-thumb{background:#463e3f}
+.wk{border-radius:0 0 6px 6px;border-right:1px solid #171516;background:linear-gradient(#2e2829,#221e1f 85%,#1c1819)}.wk.on{background:linear-gradient(var(--ac),color-mix(in srgb,var(--ac) 80%,#000))}
+.bk{border-radius:0 0 5px 5px;background:linear-gradient(#1a1718,#0d0b0c);box-shadow:0 2px 4px #0008}.bk.on{background:linear-gradient(var(--ac),color-mix(in srgb,var(--ac) 75%,#000))}
+.st{border-radius:999px}.hot.md{box-shadow:inset 0 1px 0 #ffffff0d,0 8px 20px #00000030,0 0 22px color-mix(in srgb,var(--ac) 8%,transparent)}
+#ui{position:relative}#mt,#ct{font-family:'Sora','Montserrat','DM Mono',sans-serif}
+.lt{position:absolute;left:20px;bottom:1px;height:18px;display:flex;align-items:center;gap:4px;padding:0 5px;font:600 8px 'Sora','Montserrat',sans-serif;letter-spacing:.1em;color:var(--mut);opacity:.6;border-radius:6px}.lt:hover{opacity:1}.lt b{font-weight:600}.lt i{font-style:normal;opacity:.5}.lt b.on{color:var(--ac)}
+html.ru .md .st{font-size:9px;letter-spacing:.04em}html.ru .md .kl,html.ru .md .ty{font-size:8.5px;letter-spacing:.02em}html.ru .md .ty{padding:0 5px}html.ru .tg{font-size:8px;letter-spacing:.02em}html.ru .rnd{font-size:9px}
+.lt{bottom:2px;height:16px;gap:2px;padding:0 2px;border:1px solid var(--line);border-radius:8px;background:linear-gradient(#26211f,#1c1819);box-shadow:inset 0 1px 0 #ffffff0d,0 1px 3px #0008;opacity:.9;cursor:pointer}
+.lt:hover{opacity:1;border-color:color-mix(in srgb,var(--ac) 45%,var(--line))}.lt:active{transform:translateY(1px)}.lt i{display:none}
+.lt b{padding:0 6px;line-height:12px;border-radius:6px;color:var(--mut);transition:background .16s,color .16s}.lt b.on{background:var(--ac);color:var(--bg)}
+</style></head><body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="kbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#383233"/><stop offset="1" stop-color="#211d1e"/></linearGradient><radialGradient id="ktg" cx=".42" cy=".3" r=".85"><stop offset="0" stop-color="#4a4243"/><stop offset="1" stop-color="#2a2526"/></radialGradient></defs></svg><div id="fit"><div id="ui">
+<div class="hd">
+ <div class="lg"><svg width="34" height="34" viewBox="0 0 34 34"><rect x="1.5" y="1.5" width="31" height="31" rx="10" fill="none" stroke="var(--ac)" stroke-width="1.5"/><path d="M11 11L23 23M23 11L11 23" stroke="var(--ac)" stroke-width="2" stroke-linecap="round"/></svg><span id="lgt">KHIMAXX</span><span class="cp" style="align-self:flex-end;margin:0 0 31px -6px">©</span></div>
+ <div style="flex:1;display:flex;align-items:center;justify-content:center;gap:14px">
+  <button class="nav" id="pv" aria-label="Previous"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M11 3L5 9l6 6"/></svg></button>
+  <div class="lcd" style="width:430px;height:68px;padding:0 22px;display:flex;align-items:center;justify-content:space-between"><span id="nm" style="font:500 26px 'DM Mono',monospace;letter-spacing:.01em;line-height:1;white-space:nowrap;overflow:hidden"></span><div style="text-align:right;display:flex;flex-direction:column;gap:5px"><span id="mt" style="font:500 10.5px 'DM Mono';letter-spacing:.12em;color:var(--ac)"></span><span id="ct" class="sl" style="font-size:10px"></span></div></div>
+  <button class="nav" id="nx" aria-label="Next"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M7 3l6 6-6 6"/></svg></button>
+ </div>
+ <div style="display:flex;justify-content:flex-end;width:270px" id="mast"></div>
+</div>
+<div style="display:flex;gap:14px;flex:1;min-height:0">
+ <div style="width:248px;flex:none;display:flex;flex-direction:column;gap:12px">
+  <div id="types" style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px"></div>
+  <div class="lcd" style="flex:1;min-height:0;padding:8px;display:flex;flex-direction:column"><div class="lst" id="list"></div></div>
+  <button class="rnd" id="rnd"><svg width="18" height="18" viewBox="0 0 18 18"><rect x="2.5" y="2.5" width="13" height="13" rx="3.5"/><circle cx="6.5" cy="6.5" r=".6"/><circle cx="11.5" cy="11.5" r=".6"/><circle cx="9" cy="9" r=".6"/></svg><span data-i18n="RANDOM">RANDOM</span></button>
+ </div>
+ <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:14px">
+  <div class="row" style="height:116px;flex:none">
+   <div style="width:400px;display:flex;flex-direction:column;gap:6px"><span class="sl" data-i18n="WAVE">WAVE</span><div class="lcd dots" style="height:96px;padding:14px"><svg width="372" height="66" viewBox="0 0 372 66"><line class="gl" x1="0" y1="33" x2="372" y2="33"/><path class="afill" id="wf"/><path class="line" id="wl"/></svg></div></div>
+   <div style="width:250px;display:flex;flex-direction:column;gap:6px"><span class="sl" data-i18n="FILTER">FILTER</span><div class="lcd dots" style="height:96px;padding:14px"><svg width="222" height="66" viewBox="0 0 222 66"><line class="gl" x1="0" y1="60" x2="222" y2="60"/><path class="afill" id="ff"/><path class="line" id="fl"/></svg></div></div>
+   <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px"><span class="sl" data-i18n="ENV">ENV</span><div class="lcd dots" style="height:96px;padding:14px"><svg width="232" height="66" viewBox="0 0 232 66"><line class="gl" x1="0" y1="60" x2="232" y2="60"/><path class="afill" id="ef"/><path class="line" id="el"/></svg></div></div>
+  </div>
+  <div id="rows" style="display:flex;flex-direction:column;gap:14px;flex:1"></div>
+ </div>
+</div>
+<div style="display:flex;height:64px;flex:none;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--kw)">
+ <div style="width:132px;flex:none;display:flex;align-items:center;justify-content:center;gap:10px;background:var(--sec);border-right:1px solid var(--line)"><button class="oct" id="od">-</button><span class="kl" id="ol" style="color:var(--ink);min-width:22px;text-align:center"></span><button class="oct" id="ou">+</button></div>
+ <div id="kk" style="position:relative;flex:1;min-width:0"></div>
+</div>
+<button id="lt" class="lt" aria-label="Language"><b data-l="0">EN</b><i>/</i><b data-l="1">РУ</b></button></div></div>
+<script>
+const HOST=typeof window.KHX_INIT!=='undefined';const hsend=(e,o)=>{try{window.__JUCE__.backend.emitEvent(e,o)}catch(x){}};
+function sync(){const r=ALL[S.i];hsend('khx_state',{json:JSON.stringify({p:S.p,a:S.a,b:S.b,f:S.f,l:S.l,d:S.d,i:S.i,t:r?r.t:0,kb:S.kb})})}
+let LANG=0;try{LANG=+localStorage.getItem('khx-lang')||0}catch(e){}
+const RU={'KHIMAXX':'ХИМАКСС','© KHIMAXX':'© ХИМАКСС','WAVE':'ВОЛНА','FILTER':'ФИЛЬТР','ENV':'ОГИБ.','RANDOM':'СЛУЧАЙНО','Random':'Случайный','USER / INIT':'ПОЛЬЗ. / ИНИТ',
+'OSC A':'ОСЦ А','OSC B':'ОСЦ Б','SUB':'САБ','AMP':'УСИЛ','LFO':'НЧГ','FX':'ЭФФЕКТЫ','TONE':'ТЕМБР','DESTRUCTOR':'ДЕСТРУКТОР','LP':'НЧ','BP':'ПФ','HP':'ВЧ','PIT':'ВЫС','CUT':'СРЕЗ','CLIP':'КЛИП','FOLD':'ФОЛД','CRUSH':'КРАШ','TEAR':'ТИР',
+'ALL':'ВСЕ','SYNTH':'СИНТ','EP':'ЭП','PLUCK':'ЩИПОК','PAD':'ПЭД','BELL':'КОЛОК','LEAD':'ЛИД','BASS':'БАС','KEYS':'КЛАВ','TEXT':'ТЕКСТ'};
+const RL={aLv:'УР',aFine:'ТОН',aOct:'ОКТ',bLv:'УР',bDet:'РАСС',bOct:'ОКТ',sub:'САБ',glide:'ГЛИСС',cut:'СРЕЗ',res:'РЕЗ',drv:'ДРАЙВ',envAmt:'ОГИБ',A:'А',D:'Д',S:'С',R:'Р',lfoR:'СКОР',lfoD:'ГЛУБ',rev:'РЕВЕР',dly:'ЭХО',cho:'ХОР',dest:'ДЕСТ',dtone:'ТЕМБР',dmix:'МИКС',vol:'ГРОМК',fm:'FM',nz:'ШУМ',wob:'ЛЕНТА',pd:'ДРОП',lofi:'ЛОФИ'};
+const T=k=>LANG&&RU[k]||k,LB=id=>LANG?RL[id]:LABEL[id];
+function tr(){document.querySelectorAll('[data-i18n]').forEach(e=>e.textContent=T(e.dataset.i18n));$('#lgt').textContent=T('KHIMAXX');document.title=T('KHIMAXX')+(LANG?' Синт':' Synth');document.documentElement.classList.toggle('ru',!!LANG);document.documentElement.lang=LANG?'ru':'en';document.querySelectorAll('#lt b').forEach(b=>b.classList.toggle('on',+b.dataset.l===LANG))}
+function setLang(n){LANG=n;try{localStorage.setItem('khx-lang',n)}catch(e){}tr();build();paint()}
+const GENRES=['PLUGGNB','JERK','MYLAN','PLUG','HYPERPLUGG','SIGILKORE','RAGE','MAPLEKORE','AMBIENT','KRUSHCLUB','TERROR','CLOUD','SLUNG','HEXD','LOWEND','PHONK','CHUGG','CRANK','DRILL','EMO','SCHRANZ','DARIACORE','TRAP'];
+const TYPES=['SYNTH','EP','PLUCK','PAD','BELL','LEAD','BASS','KEYS','TEXT'];
+const LABEL={aLv:'LVL',aFine:'FINE',aOct:'OCT',bLv:'LVL',bDet:'DET',bOct:'OCT',sub:'SUB',glide:'GLIDE',cut:'CUT',res:'RES',drv:'DRIVE',envAmt:'ENV',A:'A',D:'D',S:'S',R:'R',lfoR:'RATE',lfoD:'DEPTH',rev:'VERB',dly:'ECHO',cho:'CHO',dest:'DEST',dtone:'TONE',dmix:'MIX',vol:'VOL',fm:'FM',nz:'NOISE',wob:'TAPE',pd:'DROP',lofi:'LOFI'};
+const FULL={aLv:'Osc A level',aFine:'Osc A fine',aOct:'Osc A octave',bLv:'Osc B level',bDet:'Osc B detune',bOct:'Osc B octave',sub:'Sub',glide:'Glide',cut:'Cutoff',res:'Resonance',drv:'Drive',envAmt:'Filter env',A:'Attack',D:'Decay',S:'Sustain',R:'Release',lfoR:'LFO rate',lfoD:'LFO depth',rev:'Reverb',dly:'Echo',cho:'Chorus',dest:'Destructor',dtone:'Destructor tone',dmix:'Destructor mix',vol:'Volume',fm:'FM amount',nz:'Noise',wob:'Tape wobble',pd:'Pitch drop',lofi:'Lo-fi'};
+const WN=['Sine','Triangle','Saw','Square'],WT=['sine','triangle','sawtooth','square'],FR=[.5,1,1.5,2,3,3.5,4,5,7];
+const WP=['M2 8Q7 0 12 8T22 8','M2 8L7 3 17 13 22 8','M2 13L12 3V13L22 3','M2 12V4H12V12H22V4'];
+const BASE={aLv:80,aFine:50,aOct:67,bLv:50,bDet:50,bOct:67,sub:0,glide:0,cut:60,res:20,drv:10,envAmt:40,A:4,D:40,S:30,R:40,lfoR:40,lfoD:0,rev:40,dly:20,cho:20,dest:0,dtone:80,dmix:100,vol:76,fm:0,fr:62,fd:40,nz:0,wob:0,pd:0,lofi:0};
+const Z=()=>Object.fromEntries(Object.entries(BASE).map(([k,v])=>[k,v/100]));
+const GB={
+0:{cut:50,A:25,D:55,S:70,R:80,cho:60,rev:85,dly:48,lfoR:20,lfoD:25,bLv:45,bDet:58,vol:70},
+1:{A:0,D:20,S:0,R:8,pd:50,drv:45,dest:30,dtone:72,dmix:55,rev:5,dly:15,cho:0,cut:55,envAmt:70,res:30,bLv:40,vol:80},
+2:{cut:40,A:45,D:60,S:78,R:80,cho:66,rev:90,dly:44,envAmt:12,res:10,bLv:48,bDet:62,lfoR:20,lfoD:30,vol:68},
+3:{A:0,D:26,S:0,R:16,envAmt:70,res:24,cut:44,bLv:42,bDet:54,dly:35,rev:30,cho:14},
+4:{dest:50,dtone:92,dmix:55,drv:30,fm:30,fr:75,fd:15,cut:70,res:26,A:0,D:22,S:40,R:18,lfoR:75,lfoD:20,rev:34,dly:34,cho:30},
+5:{drv:70,dest:80,dtone:40,dmix:95,cut:30,res:28,sub:50,bLv:44,bDet:44,A:0,D:70,S:75,R:34,glide:36,rev:40,dly:0,cho:0,vol:70},
+6:{bLv:60,bDet:66,drv:75,dest:55,dtone:70,dmix:60,cut:60,res:20,A:0,D:30,S:80,R:22,envAmt:45,rev:16,dly:12,cho:20},
+7:{aLv:60,bLv:40,cut:84,res:6,dest:60,dtone:95,dmix:70,A:0,D:30,S:30,R:30,fm:15,fr:88,fd:15,rev:38,dly:34,cho:8},
+8:{bLv:55,bDet:64,nz:10,cut:36,res:10,envAmt:18,A:78,D:80,S:85,R:92,lfoR:8,lfoD:50,cho:70,rev:94,dly:58,vol:66},
+9:{dest:68,dtone:84,dmix:65,drv:50,cut:50,res:28,envAmt:72,A:0,D:20,S:0,R:12,pd:18,rev:14,dly:18,cho:0,bLv:50,bDet:54},
+10:{bDet:30,nz:12,fm:50,fr:37,fd:45,drv:50,dest:70,dtone:38,dmix:80,cut:32,res:34,lfoR:12,lfoD:50,A:8,D:60,S:60,R:60,rev:80,dly:40,cho:30},
+11:{nz:8,cut:42,res:6,envAmt:22,A:30,D:60,S:70,R:80,lfoR:24,lfoD:30,cho:66,rev:90,dly:46,bLv:40,bDet:58,vol:66},
+12:{wob:55,lofi:45,pd:25,glide:40,cut:34,res:14,drv:40,dest:35,dtone:50,dmix:50,A:2,D:45,S:40,R:34,rev:24,dly:30,cho:20,bLv:40,bDet:60},
+13:{lofi:50,nz:30,dest:80,dtone:95,dmix:80,drv:35,cut:60,res:30,A:0,D:26,S:50,R:18,lfoR:75,lfoD:40,rev:30,dly:26,bLv:55,bDet:58},
+14:{sub:100,aLv:90,bLv:0,cut:26,res:0,drv:30,envAmt:8,A:0,D:80,S:88,R:34,glide:14,pd:10,dest:25,dtone:40,dmix:60,rev:0,dly:0,cho:0,lfoD:0,vol:72},
+15:{fm:40,fr:25,fd:8,wob:25,lofi:30,drv:50,dest:30,dtone:70,dmix:50,cut:52,res:12,envAmt:10,A:0,D:34,S:0,R:20,rev:18,dly:22,bLv:70,vol:80},
+16:{cut:46,res:10,envAmt:60,A:0,D:36,S:0,R:36,fm:10,fr:50,fd:18,wob:8,cho:25,rev:42,dly:30,bLv:38},
+17:{drv:60,dest:40,dtone:70,dmix:55,cut:36,res:14,envAmt:70,A:6,D:32,S:55,R:20,rev:18,dly:14,cho:20,bLv:60,bDet:60},
+18:{sub:100,aLv:85,bLv:24,glide:72,drv:62,dest:70,dtone:46,dmix:95,cut:36,res:6,envAmt:15,A:0,D:70,S:72,R:34,rev:0,dly:0,cho:0,lfoD:0,vol:70},
+19:{wob:24,cut:50,res:6,envAmt:25,A:4,D:62,S:38,R:70,lfoR:28,lfoD:26,cho:52,rev:78,dly:44,bLv:34,vol:68},
+20:{drv:80,res:44,envAmt:70,pd:22,dest:50,dtone:85,dmix:60,cut:56,A:0,D:26,S:70,R:14,rev:12,dly:18,cho:0,bLv:60,bDet:64},
+21:{dest:62,dtone:90,dmix:65,fm:25,fr:88,fd:10,pd:30,res:36,cut:46,envAmt:82,A:0,D:14,S:0,R:10,rev:24,dly:30,bLv:48},
+22:{cut:50,A:0,D:48,S:0,R:50,rev:50,dly:30,cho:15,bLv:40,vol:70}};
+const N=(n,g,t,a,b,o,l=1,d=0,f=g===2?2:0)=>({n,g,t,a,b,f,l,d,p:Object.fromEntries(Object.entries({...BASE,...GB[g],...o}).map(([k,v])=>[k,v/100]))});
+const LEG=[
+N('Haze',0,3,1,2,{bOct:100,A:40,R:88,rev:92,dly:55,lfoD:35},1),
+N('Velvet',0,1,0,2,{fm:12,fr:25,fd:30,wob:14,cut:42,A:3,S:40,rev:78,dly:38},2),
+N('Halo',0,3,1,1,{bOct:100,bDet:56,cut:62,A:50,R:90,lfoD:12,rev:95},0),
+N('Drip',0,2,2,0,{bOct:100,fm:24,cut:40,res:28,envAmt:75,A:0,D:32,S:0,R:44,dly:66,rev:70}),
+N('Rain',0,4,0,0,{aLv:85,bOct:100,fm:48,fr:62,fd:30,cut:84,A:0,D:52,S:0,R:70,lfoD:0,dly:62},1),
+N('Pogo',1,5,3,2,{bDet:56,pd:70,glide:0,D:24,S:30,R:14},0,2),
+N('Hop',1,2,3,3,{bOct:100,pd:28,D:16,res:34,envAmt:80},1,2),
+N('Wobble',1,6,0,2,{aLv:80,sub:80,cut:34,res:46,envAmt:25,D:60,S:70,R:20,lfoR:66,lfoD:78,pd:10,drv:58},1,0),
+N('Snap',1,2,2,2,{cut:30,envAmt:90,D:10,pd:16,dest:40},1,2),
+N('Jelly',1,0,3,1,{bDet:62,glide:30,lfoR:58,lfoD:40,S:50,D:30,pd:20,wob:20},0,1),
+N('Bounce',1,5,3,2,{aLv:90,bLv:60,glide:30,pd:30,S:55,D:26,envAmt:50},0,2),
+N('Bloom',2,3,1,2,{cut:36,A:55,R:88,rev:92},1,0),
+N('Tear',2,1,1,0,{bOct:100,fm:16,fr:62,fd:26,wob:14,A:2,S:35,R:60,rev:76},2,0),
+N('Petal',2,1,0,0,{aLv:85,bOct:100,bLv:34,fm:22,fr:50,cut:68,S:30,D:50,R:56,lfoR:36},2,0),
+N('Gloss',2,0,1,2,{bDet:57,drv:16,dest:10,dtone:90,dmix:30,A:8,S:68,R:52,lfoR:44},2,2),
+N('Mist',2,3,1,2,{nz:16,cut:44,A:40,R:84,rev:94},1,0),
+N('Swan',2,4,1,1,{bOct:100,fm:36,fr:62,fd:30,cut:34,A:0,S:0,D:60,R:76,lfoD:0,dly:52},1,0),
+N('Pluck',3,2,2,3,{fm:8,fr:75,fd:10},1),
+N('Zap',3,5,2,2,{cut:66,envAmt:45,D:20,S:50,pd:75,drv:30,dest:25,dtone:80,dmix:45},0,2),
+N('Neon',3,0,1,2,{bDet:58,cut:58,drv:20,envAmt:40,A:4,D:40,S:60,R:34,lfoR:50,lfoD:20,cho:48},2),
+N('Chime',3,4,0,0,{bOct:100,bLv:44,fm:42,fr:62,fd:26,cut:82,res:6,D:50,R:60,rev:68,dly:40}),
+N('Glass',3,4,0,2,{bOct:100,bLv:30,fm:50,fr:75,fd:20,cut:40,D:44,R:56,dest:10,dtone:95,dmix:30,rev:64},1,2),
+N('Spark',3,2,2,3,{bOct:100,cut:50,res:30,envAmt:78,D:18,R:12,fm:14,fr:88,fd:12,pd:10,dest:14,dtone:85,dmix:35},1,2),
+N('Glitter',4,0,2,3,{bOct:100,cho:30,lfoR:80,lfoD:30,dest:55},0,2),
+N('Candy',4,1,3,1,{bOct:100,bLv:50,fm:34,cut:70,res:14,D:34,S:20,R:24,glide:20,dest:38,dmix:50},1,2),
+N('Bite',4,5,3,2,{bDet:56,cut:72,res:24,D:22,S:60,R:16,glide:26,pd:20,dest:65,dmix:70,lfoD:0},0,1),
+N('Ritual',5,6,0,3,{aLv:80,sub:90,cut:28,res:26,drv:80,dest:85,pd:10,lfoR:20,lfoD:30,rev:14},1,3),
+N('Demon',5,5,2,3,{bDet:40,nz:8,cut:46,res:36,drv:60,A:6,D:40,S:70,R:40,lfoR:44,lfoD:30,dest:55,dtone:45,dmix:70,rev:50,dly:30},0,3,1),
+N('Siren',6,5,3,2,{cut:70,res:22,drv:60,A:4,S:85,lfoR:56,lfoD:90,glide:20,dest:45,dtone:78},0,0),
+N('Mosh',6,0,2,2,{bLv:65,bDet:70,cut:55,drv:80,envAmt:50,D:30,S:55,dest:55,dtone:70,dmix:65},1,2),
+N('Pixel',7,4,3,0,{bOct:100,bLv:35,fm:20,res:6,D:32,S:0,R:36},1,2),
+N('Canopy',7,3,1,2,{aLv:55,bDet:60,nz:10,wob:16,cut:50,dest:0,A:44,D:60,S:75,R:72,lfoR:26,lfoD:26,cho:60,rev:78},1),
+N('Drift',8,3,1,2,{glide:10},1),
+N('Mantra',8,2,0,0,{bOct:100,bLv:50,bDet:52,fm:30,fr:37,fd:40,cut:64,res:12,A:2,D:70,S:10,R:90,lfoR:10,lfoD:18,cho:40,rev:92,dly:62},2),
+N('Club',9,2,3,2,{res:28,drv:50,D:20,S:0,dest:70},1,2),
+N('Level',9,5,3,1,{cut:68,res:14,drv:30,envAmt:30,S:70,R:14,lfoR:60,lfoD:12,glide:35,dest:55,dmix:60},0,2),
+N('Crypt',10,0,2,3,{bLv:55,pd:12,cut:30,dest:70,A:10},1,3),
+N('Toll',10,4,0,1,{aOct:33,bOct:100,bDet:38,fm:60,cut:55,res:18,drv:20,A:0,D:72,S:0,R:88,dest:35,dtone:50,dmix:55,cho:10,rev:92,dly:50,vol:70},1,1,1),
+N('Nimbus',11,1,1,0,{bOct:100,bLv:34,fm:10,fr:25,cut:52,A:8,S:50,R:75},2),
+N('Fog',11,3,1,2,{nz:16,cut:32,A:60,D:70,S:80,R:86,lfoR:12,lfoD:40,rev:92},1),
+N('Vox',11,5,2,0,{aLv:90,bLv:30,bOct:100,nz:12,cut:48,A:16,D:44,S:80,R:50,lfoR:50,lfoD:28,glide:20,cho:36,rev:70},0,0,1),
+N('Squeak',12,5,2,3,{bOct:100,cut:62,res:34,envAmt:45,S:55,R:24,lfoR:50,lfoD:34,wob:50,lofi:30,dest:25,dtone:60,dmix:40},0,1),
+N('Thud',12,6,0,3,{aLv:85,sub:100,bLv:20,cut:34,res:6,drv:55,envAmt:15,A:0,D:36,S:20,R:18,glide:22,pd:30,lofi:35,dest:60,dtone:40,dmix:85,rev:0,dly:0,cho:0,lfoD:0,vol:70},1,3),
+N('Static',13,0,3,3,{res:30,lfoR:75,dest:75,lofi:40},1,2),
+N('Blur',13,3,2,1,{bDet:64,nz:22,cut:40,A:35,D:60,S:75,R:70,lfoR:30,lfoD:45,wob:40,dest:50,dtone:60,dmix:55,cho:50,rev:76,dly:40},1,2),
+N('Sub',14,6,0,0,{},1,0),
+N('Cavern',14,3,2,1,{aOct:33,aLv:70,bLv:50,bDet:44,sub:30,cut:26,res:16,A:50,D:70,S:80,R:80,lfoR:10,lfoD:36,cho:36,rev:92,dly:34,dest:0,vol:66},1),
+N('Rumble',14,6,0,2,{bLv:40,bOct:33,cut:28,res:10,drv:60,D:86,S:90,R:44,glide:18,lfoR:14,lfoD:28,dest:55,dmix:80},1,3),
+N('Subzero',14,6,0,0,{aOct:33,cut:22,drv:20,envAmt:5,D:90,S:92,R:50,glide:20,pd:6,dest:15,dtone:30,dmix:50},1,0),
+N('Memphis',15,2,3,3,{aLv:90,bLv:80,bOct:100,fm:35,D:34,S:0,R:20,drv:50,wob:20,lofi:25},1,2,1),
+N('Horror',15,1,1,3,{bLv:35,bDet:36,fm:24,fr:37,fd:30,cut:40,res:14,drv:30,A:3,D:50,S:30,R:50,lfoR:20,lfoD:25,wob:50,lofi:40,dest:25,dtone:50,dmix:45,cho:30,rev:58,dly:36},2,0),
+N('Sol',16,2,0,2,{},1),
+N('Fuego',16,5,3,2,{bDet:56,cut:58,res:16,drv:40,envAmt:35,A:3,D:30,S:75,R:24,lfoR:52,lfoD:26,glide:22,dest:20,dtone:75,dmix:40,fm:0},0,0),
+N('Hustle',17,0,2,2,{bDet:62,glide:10},1,0),
+N('Brass',17,0,2,2,{bDet:56,cut:34,res:10,drv:40,envAmt:80,A:8,D:30,S:60,R:18,lfoR:50,lfoD:8,dest:0,dmix:0},1),
+N('Slide',18,6,0,3,{pd:10},1,3),
+N('Muddy',18,6,0,3,{aLv:85,sub:90,bLv:40,cut:24,drv:78,envAmt:12,D:76,S:84,R:50,glide:60,lofi:20,dest:82,dtone:30,dmix:100},1,3),
+N('Locket',19,1,1,0,{bOct:100,fm:12,fr:25,wob:22,cut:50},2),
+N('Rave',20,5,3,2,{},1,2),
+N('Sweep',20,3,2,3,{bLv:55,cut:20,envAmt:90,A:70,D:60,S:70,R:40,lfoR:30,lfoD:35,pd:0,dest:25,dtone:70,dmix:40,cho:30,rev:50,dly:28},1,0),
+N('Splice',21,2,2,3,{bOct:100},1,2),
+N('Choir',8,3,2,1,{aLv:90,bLv:60,bDet:56,nz:8,cut:34,res:8,envAmt:20,A:60,D:70,S:85,R:85,lfoR:16,lfoD:30,glide:6,cho:52,rev:90,dly:40},1,0,1),
+N('Whistle',0,5,0,0,{bLv:25,bOct:100,bDet:52,nz:6,cut:80,res:4,envAmt:15,A:14,D:40,S:85,R:42,lfoR:52,lfoD:20,glide:25,cho:20,rev:60,dly:42,vol:70},0),
+N('Flute',7,5,1,0,{aLv:80,bLv:25,bOct:100,nz:12,cut:60,res:6,envAmt:20,A:12,D:40,S:80,R:34,lfoR:52,lfoD:26,glide:12,cho:10,dest:0,dmix:0,fm:0,rev:50,dly:28,vol:72},0),
+N('Rhodes',2,1,1,0,{bOct:100,bLv:30,fm:20,fr:62,fd:24,wob:18,cut:58,drv:12,A:1,D:58,S:30,R:52,lfoR:36,lfoD:24,cho:50,rev:62,dly:30},2,0,0),
+N('Wurly',0,1,1,0,{bLv:40,fm:28,fr:25,fd:22,cut:56,res:8,drv:24,envAmt:38,A:0,D:48,S:28,R:46,lfoR:46,lfoD:26,dest:12,dtone:60,dmix:30,cho:42,rev:58,dly:30},2,0),
+N('Stab',6,0,2,2,{bDet:70,cut:48,res:24,drv:70,envAmt:80,D:20,S:0,R:14,dest:40,dmix:60,cho:30},1,0)
+];
+const NEW=[
+N('Fantasy',4,5,2,0,{bOct:100,bLv:42,fm:10,fr:50,dest:0,dmix:0,cut:80,res:14,envAmt:35,A:6,D:45,S:60,R:55,lfoR:52,lfoD:14,cho:50,dly:45,rev:62,glide:8},0),
+N('Ice',3,4,0,0,{bOct:100,bLv:35,fm:55,fr:62,fd:30,cut:90,res:8,envAmt:20,D:55,R:60,dly:50,rev:72,cho:25,vol:70},1),
+N('Dream Keys',0,7,1,0,{bDet:54,bLv:40,fm:8,fr:25,cut:50,envAmt:30,A:5,D:60,S:40,R:65,lfoR:30,lfoD:22,cho:55,rev:68,dly:30},2),
+N('Digital Pluck',4,2,3,2,{bOct:100,cut:50,res:26,envAmt:75,D:30,R:24,fm:16,dest:30,dly:42,rev:58}),
+N('Bell Pad',11,3,0,1,{bOct:100,bLv:55,fm:38,fr:62,A:30,D:70,S:60,R:85,cut:68,envAmt:15,rev:85,cho:50,dly:40,vol:70}),
+N('Toy Piano',1,7,3,0,{bOct:100,bLv:55,fm:30,fr:88,fd:18,cut:62,envAmt:40,D:34,R:26,dest:10,dmix:30,pd:0,rev:30,dly:14,cho:8},1,2),
+N('Music Box',7,4,0,0,{aLv:80,bOct:100,bLv:50,fm:45,fr:75,fd:28,cut:90,res:5,A:0,D:48,S:0,R:55,dest:0,dmix:0,rev:72,dly:45,cho:10,wob:12,vol:70},2),
+N('Square Lead',6,5,3,3,{bDet:53,bLv:60,cut:68,res:18,envAmt:30,A:2,D:30,S:80,R:25,lfoR:52,lfoD:14,cho:30,dly:30,rev:30,glide:20,drv:22,dest:0,dmix:0},0),
+N('Soft Synth',0,0,1,2,{bLv:30,bDet:53,cut:48,envAmt:25,A:10,D:45,S:65,R:45,cho:40,rev:48,dly:25,lfoD:8},2),
+N('Detuned Keys',12,7,2,1,{aFine:42,bLv:70,bDet:66,cut:44,envAmt:32,A:2,D:50,S:35,R:45,cho:62,wob:35,lofi:0,rev:40,dly:20,lfoR:30,lfoD:12,drv:15,dest:0,dmix:0,pd:0,glide:0},2),
+N('Muted Synth',3,0,2,1,{bLv:35,cut:28,res:10,envAmt:35,D:22,R:18,rev:15,dly:10,cho:12,drv:10}),
+N('Ambient Texture',8,8,1,2,{bDet:62,bLv:60,nz:45,cut:40,envAmt:20,A:70,fm:15,fr:25}),
+N('Reverse Pad',11,8,2,1,{bDet:58,bLv:60,nz:25,cut:30,envAmt:85,A:95,D:70,S:90,R:14,rev:88,dly:40,cho:55,vol:68}),
+N('FM Keys',15,7,0,0,{fm:62,fr:62,fd:45,cut:85,envAmt:15,D:38,S:20,R:32,wob:0,lofi:0,cho:20,rev:30,dly:15,dest:8,dtone:75,dmix:40,bLv:40,vol:70}),
+N('Lofi Keys',12,7,1,0,{bLv:40,cut:32,res:12,envAmt:25,A:2,D:45,S:30,R:40,wob:55,lofi:55,cho:40,rev:35,dly:22,dest:22,dtone:45,dmix:45,lfoR:30,lfoD:14,pd:0,glide:0,drv:0},2,2),
+N('Jaydes',6,6,0,3,{aLv:85,sub:100,A:0,rev:0,dly:0,cho:0,lfoD:0,vol:70,bLv:26,cut:50,res:8,envAmt:20,D:64,S:60,R:24,drv:70,dest:78,dtone:68,dmix:100,glide:30,pd:25},1,0),
+N('Perc',17,6,0,2,{aLv:85,sub:100,A:0,rev:0,dly:0,cho:0,lfoD:0,vol:70,bLv:30,cut:60,res:10,envAmt:18,D:50,S:50,R:20,drv:85,dest:90,dtone:82,dmix:100,glide:18,pd:22},1,0),
+N('Xavier',6,6,0,0,{aLv:85,sub:100,A:0,rev:0,dly:0,cho:0,lfoD:0,vol:70,bLv:18,cut:38,res:6,envAmt:25,D:72,S:72,R:34,drv:60,dest:70,dtone:48,dmix:90,glide:34,pd:20},1,3),
+N('Boolymon',4,6,0,2,{aLv:85,sub:100,A:0,rev:0,dly:0,cho:0,lfoD:0,vol:70,bLv:24,cut:54,res:10,envAmt:25,D:62,S:62,R:30,drv:55,dest:66,dtone:76,dmix:95,glide:50,pd:22},1,1),
+N('Lazer',4,6,0,2,{aLv:85,sub:100,A:0,rev:0,dly:0,cho:0,lfoD:0,vol:70,bLv:30,cut:58,res:10,envAmt:30,D:56,S:55,R:24,drv:62,dest:80,dtone:80,dmix:100,glide:42,pd:30},1,1),
+N('Rage 808',6,6,0,3,{aLv:85,sub:100,A:0,rev:0,dly:0,cho:0,lfoD:0,vol:70,bLv:30,cut:56,envAmt:25,D:58,S:62,R:22,drv:90,dest:95,dtone:72,dmix:100,glide:24,pd:25},1,0),
+N('Glide 808',4,6,0,1,{aLv:85,sub:100,A:0,rev:0,dly:0,cho:0,lfoD:0,vol:70,bLv:15,cut:44,res:6,envAmt:20,D:75,S:75,R:40,drv:45,dest:55,dtone:55,dmix:90,glide:72,pd:15},1,3),
+N('Burn 808',1,6,0,2,{aLv:85,sub:100,A:0,rev:0,dly:0,cho:0,lfoD:0,vol:70,bLv:36,cut:64,res:12,envAmt:30,D:42,S:34,R:18,drv:80,dest:85,dtone:86,dmix:100,glide:14,pd:28},1,0),
+N('Dark 808',5,6,0,3,{aLv:85,sub:100,A:0,rev:0,dly:0,cho:0,lfoD:0,vol:70,bLv:20,cut:34,res:8,envAmt:20,D:68,S:72,R:38,drv:65,dest:75,dtone:42,dmix:92,glide:30,pd:20},1,3),
+N('Short 808',15,6,0,0,{aLv:85,sub:100,A:0,rev:0,dly:0,cho:0,lfoD:0,vol:70,bLv:12,cut:44,envAmt:20,D:40,S:10,R:16,drv:60,dest:60,dtone:60,dmix:90,glide:8,pd:28},1,1),
+N('Straight 808',6,6,0,3,{aLv:85,sub:100,A:0,rev:0,dly:0,cho:0,lfoD:0,vol:70,bLv:20,cut:48,res:6,envAmt:18,D:60,S:62,R:22,drv:75,dest:70,dtone:60,dmix:100,glide:12,pd:20},1,0),
+N('Trap 808',22,6,0,0,{aLv:85,sub:100,A:0,rev:0,dly:0,cho:0,lfoD:0,vol:70,bLv:0,cut:40,res:4,envAmt:15,D:78,S:80,R:36,drv:40,dest:45,dtone:50,dmix:80,glide:22,pd:22},1,0),
+N('Trap Slide',22,6,0,0,{aLv:85,sub:100,A:0,rev:0,dly:0,cho:0,lfoD:0,vol:70,bLv:0,cut:42,res:4,envAmt:15,D:76,S:78,R:34,drv:42,dest:48,dtone:52,dmix:82,glide:52,pd:15},1,0),
+N('Trap Boom',22,6,0,0,{aLv:85,sub:100,A:0,rev:0,dly:0,cho:0,lfoD:0,vol:70,bLv:0,cut:36,res:4,envAmt:12,D:86,S:86,R:50,drv:35,dest:38,dtone:46,dmix:75,glide:16,pd:26},1,0),
+N('Trap Bell',22,4,0,0,{bOct:100,bLv:40,fm:55,fr:62,fd:26,cut:72,envAmt:25,A:0,D:48,S:0,R:50,rev:56,dly:30,cho:15,wob:10,vol:70},1,0),
+N('Trap Pluck',22,2,2,3,{bLv:42,bOct:100,cut:46,res:24,envAmt:70,A:0,D:30,S:0,R:24,fm:12,fr:75,fd:14,rev:44,dly:30,cho:15,drv:22},1,0),
+N('Trap Flute',22,5,0,1,{bLv:20,nz:14,cut:58,res:8,envAmt:25,A:10,D:40,S:78,R:30,lfoR:50,lfoD:28,rev:50,dly:30,cho:20},0,0),
+N('Trap Choir',22,3,1,2,{bDet:58,bLv:60,nz:8,cut:36,envAmt:25,A:45,D:60,S:80,R:70,cho:55,rev:82,dly:30,lfoD:16,lfoR:20},1,0),
+N('Trap Keys',22,7,1,0,{bLv:40,fm:12,fr:25,cut:44,envAmt:35,A:1,D:50,S:25,R:40,cho:30,rev:46,dly:25},2,0),
+N('Trap Harp',22,2,0,1,{bLv:50,bOct:100,fm:20,fr:50,fd:15,cut:60,envAmt:55,D:42,S:0,R:44,rev:60,dly:38,cho:20},1,0),
+N('Trap Brass',22,5,2,3,{bLv:55,bDet:54,cut:42,res:12,envAmt:70,A:6,D:34,S:55,R:20,rev:30,dly:14,drv:20,cho:15},1,0),
+N('Trap Strings',22,3,2,2,{bDet:58,bLv:60,cut:38,envAmt:25,A:35,D:60,S:80,R:60,cho:50,rev:70,dly:20,lfoR:30,lfoD:18},2,0),
+N('Trap Arp',22,2,3,2,{bLv:45,cut:55,res:20,envAmt:70,A:0,D:18,S:0,R:10,rev:28,dly:35,drv:15},1,0),
+N('Trap Lead',22,5,2,3,{bLv:50,bDet:54,cut:50,res:16,envAmt:40,A:2,D:35,S:78,R:26,rev:38,dly:32,drv:30,glide:14,lfoD:14,lfoR:50},0,0)
+];
+const ALL=LEG.concat(NEW);
+const S={i:0,t:-1,p:Z(),a:0,b:0,f:0,l:1,d:0,kb:0,act:null,pr:{}};
+const DEF={vol:.75,glide:0,dest:0,sub:0,lfoD:0,fm:0,nz:0,wob:0,pd:0,lofi:0,dmix:.8,dtone:.8,aOct:2/3,bOct:2/3};
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),$=s=>document.querySelector(s);
+function load(i){const r=ALL[i];S.i=i;S.p={...Z(),...r.p};S.a=r.a;S.b=r.b;S.f=r.f;S.l=r.l;S.d=r.d;S.act=null;S.kb=[0,0,1,-1,1,0,-2,0,-1][r.t];paint();measure(i)}
+function coef(w,n){if(w===0)return n===1?1:0;if(w===1)return n%2?((((n-1)/2)%2)?-1:1)*8/(Math.PI*Math.PI)/(n*n):0;if(w===2)return(n%2?1:-1)*2/(Math.PI*n);return n%2?4/(Math.PI*n):0}
+function destr(x,m,a){if(a<.01)return x;if(m===0)return cl(x*(1+a*18),-1,1);if(m===1)return Math.sin(x*(1+a*7)*Math.PI/2);if(m===2){const q=Math.max(3,Math.round(48*(1-a)+3));return Math.round(x*q)/q}const k=1+a*10,b=a*.55;return cl((Math.tanh(k*x+b)-Math.tanh(b))/(Math.tanh(k+b)-Math.tanh(b)),-1,1)}
+let au=null,V={},last=0,vq=[];const BUF={},TR={};
+function bufs(ac){const sr=ac.sampleRate;if(BUF[sr])return BUF[sr];const len=sr*3|0,ir=ac.createBuffer(2,len,sr);
+for(let c=0;c<2;c++){const d=ir.getChannelData(c);let z=0;for(let i=0;i<len;i++){z+=(Math.random()*2-1-z)*(.55-.4*i/len);d[i]=z*2*Math.pow(1-i/len,2.4)}}
+const nb=ac.createBuffer(1,sr*2,sr),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
+const vb=ac.createBuffer(1,sr*3,sr),vd=vb.getChannelData(0);for(let i=0;i<vd.length;i++)vd[i]=(Math.random()<.0009?Math.random()*2-1:0)+(Math.random()*2-1)*.012;
+return BUF[sr]={ir,nb,vb}}
+function makeBus(ac){const g=()=>ac.createGain(),B=bufs(ac),mst=g(),lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=18000;const cp=ac.createDynamicsCompressor();cp.threshold.value=-8;cp.ratio.value=3;cp.knee.value=20;cp.attack.value=.01;cp.release.value=.2;mst.connect(lp);lp.connect(cp);cp.connect(ac.destination);
+const dry=g();dry.connect(mst);const dl=ac.createDelay(1.5);dl.delayTime.value=.34;const fb=g();fb.gain.value=.42;const lf=ac.createBiquadFilter();lf.type='lowpass';lf.frequency.value=3200;const ds=g();ds.connect(dl);dl.connect(lf);lf.connect(fb);fb.connect(dl);const dw=g();dw.gain.value=.6;lf.connect(dw);dw.connect(mst);
+const cv=ac.createConvolver();cv.buffer=B.ir;const rs=g(),rw=g();rw.gain.value=.9;rs.connect(cv);cv.connect(rw);rw.connect(mst);
+return{ac,mst,lp,dry,ds,rs,nb:B.nb,vb:B.vb}}
+function setBus(u,p,tr){u.mst.gain.value=p.vol*.8*tr;u.ds.gain.value=p.dly*.9;u.rs.gain.value=p.rev*.9;u.lp.frequency.value=18000-p.lofi*12500}
+function ens(){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;if(!au)au=makeBus(new AC());if(au.ac.state==='suspended')au.ac.resume();return au}
+function voice(u,t,m,vel,p,s,pv){const ac=u.ac,f=440*Math.pow(2,(m-69)/12),oA=Math.pow(2,Math.round(p.aOct*3)-2),oB=Math.pow(2,Math.round(p.bOct*3)-2),gt=p.glide*.5;
+const sf=(o,k)=>{const tg=f*k;if(gt>.01&&pv!==f){o.frequency.setValueAtTime(pv*k,t);o.frequency.exponentialRampToValueAtTime(tg,t+gt)}else o.frequency.value=tg},
+g=()=>ac.createGain(),nodes=[],osc=(w,k,c)=>{const o=ac.createOscillator();o.type=WT[w];sf(o,k);o.detune.value=c;if(p.pd>.02){const fl=Math.max(0,Math.min(1,1.2-Math.log2(f*k/55)*.45));o.detune.setValueAtTime(c+p.pd*700*fl,t);o.detune.setTargetAtTime(c,t,.015+p.pd*.03)}nodes.push(o);return o};
+const a=osc(s.a,oA,(p.aFine-.5)*60),b=osc(s.b,oB,(p.bDet-.5)*80),ga=g(),gb=g(),mix=g();ga.gain.value=p.aLv*.5;gb.gain.value=p.bLv*.5;a.connect(ga);b.connect(gb);ga.connect(mix);gb.connect(mix);
+if(p.sub>.02){const o=osc(0,1,0),sg=g();sg.gain.value=p.sub*.9;o.connect(sg);sg.connect(mix)}
+if(p.fm>.02){const r=FR[Math.round(p.fr*8)],mo=osc(0,r*oA,0),mg=g(),dp=f*oA*r*p.fm*6;mg.gain.setValueAtTime(dp,t);mg.gain.setTargetAtTime(dp*.12,t,.02+p.fd*p.fd*1.2);mo.connect(mg);mg.connect(a.frequency);if(s.b===0&&p.bLv>.05)mg.connect(b.frequency)}
+if(p.nz>.02){const ns=ac.createBufferSource();ns.buffer=u.nb;ns.loop=true;const nf=ac.createBiquadFilter();nf.type='bandpass';nf.frequency.value=Math.min(9000,f*3);nf.Q.value=.6;const ng=g();ng.gain.value=p.nz*.5;ns.connect(nf);nf.connect(ng);ng.connect(mix);nodes.push(ns)}
+if(p.wob>.02){const w=ac.createOscillator();w.frequency.value=.5+Math.random()*2.5;const wg=g();wg.gain.value=p.wob*28;w.connect(wg);wg.connect(a.detune);wg.connect(b.detune);nodes.push(w)}
+let nd=mix;
+if(p.drv>.02){const sh=ac.createWaveShaper(),n=1024,k=1+p.drv*6,c=new Float32Array(n);for(let i=0;i<n;i++)c[i]=Math.tanh((i/(n-1)*2-1)*k)/Math.tanh(k);sh.curve=c;nd.connect(sh);nd=sh}
+if(p.dest>.01){const sm=g(),dg=g(),wg=g();dg.gain.value=1-p.dmix;wg.gain.value=p.dmix;const ds=ac.createWaveShaper(),n=2048,c=new Float32Array(n);for(let i=0;i<n;i++)c[i]=destr(i/(n-1)*2-1,s.d,p.dest);ds.curve=c;
+const tn=ac.createBiquadFilter();tn.type='lowpass';tn.frequency.value=Math.min(18000,300*Math.pow(60,p.dtone));nd.connect(dg);dg.connect(sm);nd.connect(ds);ds.connect(tn);tn.connect(wg);wg.connect(sm);nd=sm}
+const base=Math.min(18000,60*Math.pow(300,p.cut)),fl=ac.createBiquadFilter();fl.type=['lowpass','bandpass','highpass'][s.f];fl.Q.value=s.f===1?.7+p.res*8:.5+p.res*14;
+const A=.003+p.A*p.A*2.4,D=.03+p.D*p.D*1.8,oc=p.envAmt*5*(.5+.5*vel),pk=Math.min(18000,base*Math.pow(2,oc)),su=Math.min(18000,base*Math.pow(2,oc*p.S));
+fl.frequency.setValueAtTime(base,t);fl.frequency.exponentialRampToValueAtTime(Math.max(pk,base),t+A);fl.frequency.setTargetAtTime(Math.max(su,30),t+A,D/3);nd.connect(fl);
+const am=g();fl.connect(am);
+if(p.lofi>.02){const vs=ac.createBufferSource();vs.buffer=u.vb;vs.loop=true;const vf=ac.createBiquadFilter();vf.type='highpass';vf.frequency.value=1500;const vg=g();vg.gain.value=p.lofi*.08;vs.connect(vf);vf.connect(vg);vg.connect(am);nodes.push(vs)}const en=g(),lv=.6*(.35+.65*vel);en.gain.setValueAtTime(.0001,t);en.gain.linearRampToValueAtTime(lv,t+A);en.gain.setTargetAtTime(Math.max(.0001,lv*p.S),t+A,D/3);am.connect(en);
+if(p.lfoD>.02){const l=ac.createOscillator(),lg=g();l.frequency.value=.2*Math.pow(60,p.lfoR);
+if(s.l===0){lg.gain.value=p.lfoD*80;lg.connect(a.detune);lg.connect(b.detune)}else if(s.l===1){lg.gain.value=p.lfoD*2400;lg.connect(fl.detune)}else{am.gain.value=1-p.lfoD*.5;lg.gain.value=p.lfoD*.5;lg.connect(am.gain)}l.connect(lg);nodes.push(l)}
+if(p.cho>.02){const l=ac.createOscillator(),lg=g();l.frequency.value=.35+p.cho*.8;lg.gain.value=p.cho*14;l.connect(lg);lg.connect(a.detune);lg.connect(b.detune);nodes.push(l)}
+en.connect(u.dry);en.connect(u.ds);en.connect(u.rs);nodes.forEach(n=>n.buffer?n.start(t,Math.random()*1.5):n.start(t));return{en,nodes}}
+function on(m,vel=.8){if(V[m]||(HOST&&S.pr[m]))return;S.pr[m]=1;keys();if(HOST){hsend("khx_note",{m,v:vel,on:true});return}const u=ens();if(!u)return;const r=ALL[S.i];if(r&&r.t===6)Object.keys(V).forEach(k=>off(+k,1));if(vq.length>14)off(vq[0]);
+const f=440*Math.pow(2,(m-69)/12),pv=last||f;last=f;setBus(u,S.p,TR[S.i]||1);V[m]=voice(u,u.ac.currentTime,m,vel,S.p,S,pv);vq.push(m)}
+function off(m,fast){if(HOST){if(!S.pr[m])return;delete S.pr[m];keys();hsend("khx_note",{m,v:0,on:false});return}const v=V[m];if(!v)return;delete V[m];vq=vq.filter(x=>x!==m);delete S.pr[m];keys();const n=au.ac.currentTime,R=fast?.03:.05+S.p.R*S.p.R*3.5;
+v.en.gain.cancelScheduledValues(n);v.en.gain.setValueAtTime(v.en.gain.value,n);v.en.gain.setTargetAtTime(.0001,n,R/4);v.nodes.forEach(o=>{try{o.stop(n+R+.2)}catch(e){}})}
+async function measure(i){if(HOST)return;const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!OC||i<0||TR[i])return;const r=ALL[i],P={...Z(),...r.p},SS={a:r.a,b:r.b,f:r.f,l:r.l,d:r.d},sr=44100,tA=.003+P.A*P.A*2.4,oc=new OC(2,sr*Math.min(5,tA+1.2)|0,sr),u=makeBus(oc),m=r.t===6?36:r.t===3||r.t===8?52:60;
+setBus(u,P,1);voice(u,0,m,.8,P,SS,440*Math.pow(2,(m-69)/12));const d=(await oc.startRendering()).getChannelData(0),s0=tA*.5*sr|0,s1=Math.min(d.length,(tA+.45)*sr|0);let sq=0,pk=0;
+for(let k=0;k<d.length;k++)pk=Math.max(pk,Math.abs(d[k]));for(let k=s0;k<s1;k++)sq+=d[k]*d[k];const rms=Math.sqrt(sq/Math.max(1,s1-s0))+1e-5;TR[i]=Math.min(cl(.11/rms,.3,4),1.3/(pk+1e-5))}
+function warm(){let k=0;const nx=()=>{while(k<ALL.length&&TR[k])k++;if(k<ALL.length)measure(k++).then(()=>setTimeout(nx,30)).catch(()=>{})};nx()}
+const dots=c=>{let d='';for(let i=0;i<c;i++){const a=(-135+i*13.5)*Math.PI/180,x=38+32*Math.sin(a),y=38-32*Math.cos(a);d+=`M${x.toFixed(2)} ${y.toFixed(2)}L${(x+.01).toFixed(2)} ${y.toFixed(2)}`}return d},OFF=dots(21);
+const knob=id=>`<button class="kb" data-id="${id}" aria-label="${FULL[id]}"><svg width="${id==='vol'?64:60}" height="${id==='vol'?64:60}" viewBox="0 0 76 76"><path class="d-off" d="${OFF}"/><path class="d-on"/><g class="rot" style="transform-origin:38px 38px"><circle class="k-body" cx="38" cy="38" r="23"/><circle class="k-top" cx="38" cy="38" r="15.5"/><line class="k-ind" x1="38" y1="21" x2="38" y2="28"/></g></svg><span class="kl">${LB(id)}</span></button>`;
+const mod=(t,fl,ks,o={})=>`<div class="md ${o.hot?'hot':''}" data-m="${t}" style="flex:${fl} 1 0">${t==='DESTRUCTOR'?'<span class="cp v" data-i18n="© KHIMAXX">© KHIMAXX</span>':''}<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:26px"><span class="st">${T(t)}</span><div style="display:flex;gap:4px">${o.w?[0,1,2,3].map(i=>`<button class="wv" data-k="${o.w}" data-i="${i}" aria-label="${WN[i]}"><svg width="22" height="14" viewBox="0 0 24 16"><path class="wp" d="${WP[i]}"/></svg></button>`).join(''):''}${o.o?o.o[1].map((x,i)=>`<button class="ty" data-k="${o.o[0]}" data-i="${i}">${T(x)}</button>`).join(''):''}</div></div><div class="mods">${ks.map(knob).join('')}</div></div>`;
+function build(){
+$('#mast').innerHTML=knob('vol');
+$('#types').innerHTML=['ALL',...TYPES].map((t,i)=>`<button class="tg" data-t="${i-1}">${T(t)}</button>`).join('');
+$('#rows').innerHTML=`<div class="row" style="height:148px">${mod('OSC A',3,['aLv','aFine','aOct'],{w:'a'})}${mod('OSC B',3,['bLv','bDet','bOct'],{w:'b'})}${mod('SUB',2,['sub','glide'])}</div>
+<div class="row" style="height:148px">${mod('FILTER',4,['cut','res','drv','envAmt'],{o:['f',['LP','BP','HP']]})}${mod('AMP',4,['A','D','S','R'])}${mod('LFO',2.8,['lfoR','lfoD'],{o:['l',['PIT','CUT','AMP']]})}</div>
+<div class="row" style="flex:1">${mod('FX',2.7,['rev','dly','cho'])}${mod('TONE',4.5,['fm','nz','wob','pd','lofi'])}${mod('DESTRUCTOR',4.3,['dest','dtone','dmix'],{hot:1,o:['d',['CLIP','FOLD','CRUSH','TEAR']]})}</div>`;
+document.querySelectorAll('[data-id]').forEach(el=>{const id=el.dataset.id;el.onpointerdown=e=>drag(e,id);el.ondblclick=()=>{set(id,DEF[id]??.5);paint()};
+el.onkeydown=e=>{const d=/Up|Right/.test(e.key)?1:/Down|Left/.test(e.key)?-1:0;if(d){e.preventDefault();set(id,S.p[id]+d*(id[1]==='O'?1/3:.02));paint()}}});
+document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{S[b.dataset.k]=+b.dataset.i;paint()});
+$('#types').onclick=e=>{const c=e.target.closest('.tg');if(c){S.t=+c.dataset.t;paint()}};
+$('#list').onclick=e=>{const c=e.target.closest('.pr');if(c)load(+c.dataset.i)};
+$('#pv').onclick=()=>step(-1);$('#nx').onclick=()=>step(1);$('#rnd').onclick=rand;
+$('#od').onclick=()=>{S.kb=Math.max(-3,S.kb-1);paint()};$('#ou').onclick=()=>{S.kb=Math.min(2,S.kb+1);paint()};kbBuild()}
+function set(id,v){v=cl(v);if(id==='aOct'||id==='bOct')v=Math.round(v*3)/3;S.p[id]=v}
+function drag(e,id){e.preventDefault();const y0=e.clientY,v0=S.p[id],k=1240/($('#fit').getBoundingClientRect().width||1240);S.act=id;
+const mv=ev=>{set(id,v0+(y0-ev.clientY)*k/160);paint()},up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);S.act=null;paint()};addEventListener('pointermove',mv);addEventListener('pointerup',up)}
+const flt=()=>ALL.map((r,i)=>i).filter(i=>S.t<0||ALL[i].t===S.t);
+function step(d){const l=flt(),p=l.indexOf(S.i);load(l[p<0?0:(p+d+l.length)%l.length])}
+function rand(){const p=Z(),r=n=>Math.random()*n|0;Object.keys(p).forEach(k=>p[k]=.08+Math.random()*.84);Object.assign(p,{aFine:.5,vol:.74,aOct:2/3,bOct:Math.random()<.6?2/3:1,sub:Math.random()<.4?.6:0,glide:Math.random()*.3,dest:Math.random()<.5?.1+Math.random()*.5:0,lfoD:Math.random()*.4,fm:Math.random()<.3?Math.random()*.5:0,nz:Math.random()<.2?.2:0,wob:Math.random()<.4?.3:0,pd:0,lofi:0,fr:r(9)/8,fd:.3});
+S.i=-1;S.p=p;S.a=r(4);S.b=r(4);S.f=r(3);S.l=r(3);S.d=r(4);paint()}
+function paint(){if(HOST)sync();const r=ALL[S.i],p=S.p,s=S;
+$('#nm').textContent=r?r.n:T('Random');$('#mt').textContent=r?GENRES[r.g]+' / '+T(TYPES[r.t]):T('USER / INIT');$('#ct').textContent=(r?String(S.i+1).padStart(2,'0'):'--')+' / '+ALL.length;
+{const lk=S.t+'|'+S.i;if(lk!==paint._k){const ls=$('#list'),st=ls.scrollTop;ls.innerHTML=flt().map(i=>`<button class="pr ${S.i===i?'on':''}" data-i="${i}"><span>${ALL[i].n}</span><span class="pi">${GENRES[ALL[i].g]}</span></button>`).join('');ls.scrollTop=st;paint._k=lk;const ac=ls.querySelector('.on');if(ac)ac.scrollIntoView({block:'nearest'})}}
+{const n=$('#nm');let fs=30;n.style.fontSize=fs+'px';while(n.scrollWidth>n.clientWidth+1&&fs>16)n.style.fontSize=(--fs)+'px'}
+document.querySelectorAll('.tg').forEach(b=>b.classList.toggle('on',+b.dataset.t===S.t));
+document.querySelectorAll('[data-id]').forEach(el=>{const id=el.dataset.id,v=p[id],act=S.act===id,sp=el.querySelector('.kl');el.querySelector('.d-on').setAttribute('d',dots(Math.round(v*20)+1));el.querySelector('.rot').style.transform=`rotate(${(-135+v*270).toFixed(1)}deg)`;
+sp.textContent=act?(id==='aOct'||id==='bOct'?(Math.round(v*3)-2>0?'+':'')+(Math.round(v*3)-2):Math.round(v*100)):LB(id);sp.classList.toggle('act',act)});
+document.querySelectorAll('[data-k]').forEach(b=>b.classList.toggle('on',s[b.dataset.k]===+b.dataset.i));
+const N=2+p.cut*p.cut*28,gain=n=>{let g=s.f===0?1/(1+Math.pow(n/N,6)):s.f===2?1/(1+Math.pow(N*.35/n,4)):Math.exp(-Math.pow((n-N*.55)/(N*.4+1),2));return g*(1+p.res*2.5*Math.exp(-Math.pow((n-N)/1.5,2)))},nm=Math.max(.5,p.aLv+p.bLv);let wd='';
+for(let i=0;i<=240;i++){const x=i/240*4*Math.PI;let y=0;for(let n=1;n<=32;n++)y+=(p.aLv*coef(s.a,n)*Math.sin(n*x)+p.bLv*coef(s.b,n)*Math.sin(n*x*(1+(p.bDet-.5)*.04)+p.bDet*2.2))*gain(n);y=Math.tanh(y/nm*(1+p.drv*3.5));y=y*(1-p.dmix)+destr(y,s.d,p.dest)*p.dmix;wd+=(i?'L':'M')+(i/240*372).toFixed(1)+' '+(33-y*29).toFixed(1)}
+$('#wl').setAttribute('d',wd);$('#wf').setAttribute('d',wd+'L372 33L0 33Z');
+const fc=.1+p.cut*.8;let fd='';for(let i=0;i<=104;i++){const x=i/104;let h=s.f===0?1/(1+Math.exp((x-fc)*16)):s.f===2?1/(1+Math.exp(-(x-fc)*16)):Math.exp(-Math.pow((x-fc)/.14,2));h+=p.res*.55*Math.exp(-Math.pow((x-fc)/.045,2))*(s.f===1?.6:1);fd+=(i?'L':'M')+(x*222).toFixed(1)+' '+Math.max(5,60-h*38).toFixed(1)}
+$('#fl').setAttribute('d',fd);$('#ff').setAttribute('d',fd+'L222 60L0 60Z');
+const aw=8+p.A*60,dw=8+p.D*60,rw=8+p.R*60,k=220/(aw+dw+50+rw),sy=60-p.S*54,x1=6+aw*k,x2=x1+dw*k,x3=x2+50*k,x4=x3+rw*k,ed=`M6 60L${x1.toFixed(1)} 6L${x2.toFixed(1)} ${sy.toFixed(1)}L${x3.toFixed(1)} ${sy.toFixed(1)}L${x4.toFixed(1)} 60`;
+$('#el').setAttribute('d',ed);$('#ef').setAttribute('d',ed+'Z');
+$('#ol').textContent='C'+(Math.floor((48+12*S.kb)/12)-1);keys()}
+const OF=[0,2,4,5,7,9,11],kbase=()=>48+12*S.kb;
+function kbBuild(){let h='';for(let w=0;w<28;w++)h+=`<button class="wk" tabindex="-1" data-o="${12*Math.floor(w/7)+OF[w%7]}" style="left:${w/28*100}%;width:${100/28}%;height:100%"></button>`;
+for(let w=0;w<27;w++)if([0,1,3,4,5].includes(w%7))h+=`<button class="bk" tabindex="-1" data-o="${12*Math.floor(w/7)+OF[w%7]+1}" style="left:${(w+1)/28*100-.3/28*100}%;width:${.6/28*100}%;height:62%"></button>`;
+$('#kk').innerHTML=h;$('#kk').querySelectorAll('button').forEach(b=>{b.onpointerdown=e=>{e.preventDefault();const r=b.getBoundingClientRect(),v=cl((e.clientY-r.top)/r.height);b._m=kbase()+ +b.dataset.o;on(b._m,.3+.7*v)};['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>{if(b._m!=null){off(b._m);b._m=null}}))})}
+function keys(){document.querySelectorAll('#kk button').forEach(b=>b.classList.toggle('on',!!S.pr[kbase()+ +b.dataset.o]))}
+const KM={a:0,w:1,s:2,e:3,d:4,f:5,t:6,g:7,y:8,h:9,u:10,j:11,k:12};
+addEventListener('keydown',e=>{if(e.repeat||e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key.toLowerCase();if(k==='z'){S.kb=Math.max(-3,S.kb-1);paint()}else if(k==='x'){S.kb=Math.min(2,S.kb+1);paint()}else if(k in KM)on(kbase()+12+KM[k])});
+addEventListener('keydown',e=>{if((e.key!=='ArrowUp'&&e.key!=='ArrowDown')||e.metaKey||e.ctrlKey||e.altKey||e.target.closest('[data-id]'))return;e.preventDefault();step(e.key==='ArrowUp'?-1:1)});
+addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k in KM)off(kbase()+12+KM[k])});
+function fit(){const f=$('#fit'),k=Math.min(1.6,innerWidth/1240,(innerHeight||850)/850);f.style.transform=`scale(${k})`;f.style.marginLeft=Math.max(0,(innerWidth-1240*k)/2)+'px';document.body.style.height=850*k+'px'}
+addEventListener('resize',fit);tr();build();if(HOST&&KHX_INIT.s){const z=KHX_INIT.s;S.i=z.i;S.p={...Z(),...z.p};S.a=z.a;S.b=z.b;S.f=z.f;S.l=z.l;S.d=z.d;S.kb=z.kb||0;paint()}else load(0);fit();$('#lt').onclick=()=>setLang(LANG?0:1);if(!HOST)setTimeout(warm,600);
+</script></body></html>
